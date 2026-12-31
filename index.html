@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekender: pick your dates, see where you can fly</title>
+<meta name="description" content="Weekender finds the cheapest places you can fly to from your airport, for the exact dates you have free. Test version.">
+<style>
+  :root {
+    --ink: #1d2433; --muted: #5d6677; --line: #e3e6ec; --bg: #f6f7f9; --card: #fff;
+    --accent: #0b6e4f; --accent-ink: #fff; --warn-bg: #fff7e6; --warn-line: #f0d9a8; --err: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 960px; margin: 0 auto; padding: 0 20px 64px; }
+  header { padding: 48px 0 24px; }
+  h1 { font-size: 2.4rem; line-height: 1.15; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .lede { font-size: 1.15rem; color: var(--muted); max-width: 40em; margin: 0; }
+  .how { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 28px 0; padding: 0; list-style: none; }
+  .how li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .how b { display: block; margin-bottom: 2px; }
+  .test { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 12px 16px; margin: 0 0 20px; font-size: .95rem; }
+  form, .region { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  label, legend { font-weight: 600; font-size: .9rem; display: block; margin-bottom: 4px; }
+  input, select { width: 100%; font: inherit; padding: 9px 10px; border: 1px solid #c9ced8; border-radius: 8px; background: #fff; }
+  input:focus, select:focus, button:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .hint { font-size: .8rem; color: var(--muted); font-weight: 400; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  .regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+  .regions label { font-weight: 400; display: flex; gap: 8px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 0; cursor: pointer; }
+  .regions input { width: auto; }
+  .regions small { color: var(--muted); margin-left: auto; }
+  .go { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 11px 22px; cursor: pointer; }
+  button:disabled { background: #9aa3b2; cursor: not-allowed; }
+  #cost { font-size: .9rem; color: var(--muted); }
+  #cost.over { color: var(--err); }
+  #status { margin: 20px 0 0; }
+  #status.error { color: var(--err); font-weight: 600; }
+  .note { font-size: .85rem; color: var(--muted); margin: 20px 0 8px; }
+  .region { margin-top: 16px; padding: 0; overflow: hidden; }
+  .region h2 { font-size: 1.15rem; margin: 0; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  .region h2 small { font-weight: 400; color: var(--muted); font-size: .9rem; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: .8rem; color: var(--muted); font-weight: 600; background: #fafbfc; }
+  td.price { font-weight: 700; text-align: right; }
+  th.price { text-align: right; }
+  td .each { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+  td .also { display: block; font-size: .8rem; color: var(--muted); white-space: normal; }
+  tr:last-child td { border-bottom: 0; }
+  a { color: var(--accent); }
+  .empty { padding: 14px 20px; color: var(--muted); }
+  footer { margin-top: 48px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Pick your dates.<br><span>See where you can fly.</span></h1>
+    <p class="lede">Weekender finds the cheapest places you can fly to from your airport, for the exact days you have free. Choose when you leave and how many nights you have, and see the best-value trips in each part of the world, side by side.</p>
+    <ul class="how">
+      <li><b>Your dates, not a calendar</b>We check the day you choose, plus the day before and after, and show the cheapest of the three.</li>
+      <li><b>Every destination at once</b>No need to know where you want to go. Pick regions and compare dozens of places.</li>
+      <li><b>Real fares</b>Round-trip prices in Canadian dollars, with taxes included, from live flight data.</li>
+    </ul>
+  </header>
+
+  <p class="test"><b>This is a test version.</b> To keep it free, the number of searches per day is limited. If a search is refused, try again tomorrow or choose fewer regions.</p>
+
+  <form id="search" novalidate>
+    <div class="row">
+      <div>
+        <label for="origin">From <span class="hint">(airport code)</span></label>
+        <input id="origin" name="origin" value="YUL" maxlength="3" autocomplete="off" required pattern="[A-Za-z]{3}" aria-describedby="origin-hint">
+        <span class="hint" id="origin-hint">For example YUL (Montreal), YYZ (Toronto), YVR (Vancouver)</span>
+      </div>
+      <div>
+        <label for="date">Leaving on</label>
+        <input id="date" name="date" type="date" required>
+        <span class="hint">We also check the day before and after</span>
+      </div>
+      <div>
+        <label for="nights">Nights away</label>
+        <input id="nights" name="nights" type="number" min="1" max="21" value="3" required>
+      </div>
+      <div>
+        <label for="travellers">Travellers</label>
+        <input id="travellers" name="travellers" type="number" min="1" max="6" value="1" required>
+      </div>
+      <div>
+        <label for="stops">Stops</label>
+        <select id="stops" name="stops">
+          <option value="">Any</option>
+          <option value="0">Nonstop only</option>
+          <option value="1">At most 1 stop</option>
+          <option value="2">At most 2 stops</option>
+        </select>
+      </div>
+    </div>
+    <fieldset>
+      <legend>Where to <span class="hint">(choose one or more)</span></legend>
+      <div class="regions" id="regions"></div>
+    </fieldset>
+    <div class="go">
+      <button type="submit" id="submit">Find trips</button>
+      <span id="cost" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="results"></div>
+
+  <footer>
+    <p>Weekender is an independent project in development. Flight data comes from Google Flights. Links open Google Flights, where you can choose a flight and book with the airline or a booking site; Weekender doesn't sell tickets.</p>
+    <p>Privacy: we keep the searches made on this page (airport, dates, regions) to improve the service, with a scrambled form of your internet address used only to apply the daily limit. We don't ask for or keep your name or email.</p>
+  </footer>
+</main>
+
+<script>
+const API = "https://yljqtjuifqynwwfonwrk.supabase.co/functions/v1/search";
+const REGIONS = [
+  ["canada", "Canada", 1], ["us", "US", 1], ["mexico_caribbean", "Mexico + Caribbean", 3],
+  ["europe", "Europe", 1], ["south_america", "South America", 1], ["asia", "Asia", 1],
+  ["australasia", "Australasia", 1], ["rest_of_world", "Rest of the World", 2],
+];
+let limits = { left: null, perRequest: 12 };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => "$" + Math.round(n).toLocaleString("en-CA");
+const iso = (d) => d.toISOString().slice(0, 10);
+const nice = (s) => new Date(s + "T12:00:00").toLocaleDateString("en-CA", { weekday: "short", day: "numeric", month: "short" });
+
+// Regions
+$("regions").innerHTML = REGIONS.map(([id, label, areas], i) =>
+  `<label><input type="checkbox" name="regions" value="${id}" ${i === 3 ? "checked" : ""}> ${label}` +
+  `<small>${areas * 3} searches</small></label>`).join("");
+
+// Dates: earliest is tomorrow; default about three weeks out, on a Friday.
+const now = new Date();
+const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12);
+const latest = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 330, 12);
+const def = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 21, 12);
+while (def.getDay() !== 5) def.setDate(def.getDate() + 1);
+$("date").min = iso(tomorrow); $("date").max = iso(latest); $("date").value = iso(def);
+
+function cost() {
+  const chosen = [...document.querySelectorAll("input[name=regions]:checked")].map((c) => c.value);
+  const perDate = REGIONS.filter(([id]) => chosen.includes(id)).reduce((s, [, , n]) => s + n, 0);
+  const d = $("date").value ? new Date($("date").value + "T12:00:00") : null;
+  let dates = 3;
+  if (d) { const before = new Date(d); before.setDate(d.getDate() - 1); if (before < tomorrow) dates = 2; }
+  return { chosen, n: perDate * dates };
+}
+
+function showCost() {
+  const { chosen, n } = cost();
+  const el = $("cost");
+  const left = limits.left === null ? "" : ` · ${limits.left} left today`;
+  if (!chosen.length) { el.textContent = "Choose at least one region."; el.className = "over"; $("submit").disabled = true; return; }
+  if (n > limits.perRequest) {
+    el.textContent = `This would use ${n} searches; the test allows up to ${limits.perRequest} at a time. Choose fewer regions.`;
+    el.className = "over"; $("submit").disabled = true; return;
+  }
+  el.textContent = `Uses ${n} search${n === 1 ? "" : "es"}${left}`;
+  el.className = limits.left !== null && n > limits.left ? "over" : "";
+  $("submit").disabled = limits.left !== null && n > limits.left;
+}
+$("search").addEventListener("input", showCost);
+
+fetch(API).then((r) => r.json()).then((d) => {
+  limits = { left: d.searches_left_today, perRequest: d.max_searches_per_request || 12 };
+  showCost();
+}).catch(() => showCost());
+showCost();
+
+function stopsText(s) { return s === 0 ? "Nonstop" : s == null ? "" : `${s} stop${s === 1 ? "" : "s"}`; }
+
+function render(d) {
+  const multi = d.travellers > 1;
+  const head = `<p class="note">${d.dates_skipped.length ? `Skipped ${d.dates_skipped.map(nice).join(", ")} (too soon to leave). ` : ""}` +
+    `Prices are basic round-trip fares in CAD${multi ? ` for all ${d.travellers} travellers` : ""} with major fees and taxes included, ` +
+    `but may exclude checked bags, seat selection, credit card processing and other extras. Fares can change when you book.</p>`;
+  const blocks = d.regions.map((r) => {
+    if (!r.results.length) return `<section class="region"><h2>${esc(r.label)}</h2><p class="empty">No fares found for these dates.</p></section>`;
+    const rows = r.results.map((x) => `<tr>
+        <td class="price">${money(x.price_total)}${multi ? `<span class="each">${money(x.price_each)} each</span>` : ""}</td>
+        <td><b>${esc(x.city)}</b>${x.also.length ? `<span class="also">also ${esc(x.also.slice(0, 3).join(", "))}${x.also.length > 3 ? ` and ${x.also.length - 3} more` : ""}</span>` : ""}</td>
+        <td>${esc(x.country)}</td>
+        <td>${nice(x.depart_date)} – ${nice(x.return_date)}</td>
+        <td>${stopsText(x.stops)}</td>
+        <td>${esc(x.airlines)}</td>
+        <td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">See flights</a>` : ""}</td>
+      </tr>`).join("");
+    return `<section class="region"><h2>${esc(r.label)} <small>· ${r.count} destinations, cheapest ${r.results.length} shown</small></h2>
+      <div class="scroll"><table><thead><tr><th class="price">Price</th><th>Destination</th><th>Country</th><th>Dates</th><th>Stops</th><th>Airline</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div></section>`;
+  }).join("");
+  $("results").innerHTML = head + blocks;
+}
+
+$("search").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const { chosen } = cost();
+  const body = {
+    origin: $("origin").value.trim().toUpperCase(), date: $("date").value,
+    nights: Number($("nights").value), travellers: Number($("travellers").value),
+    regions: chosen, max_stops: $("stops").value === "" ? null : Number($("stops").value),
+  };
+  $("status").className = ""; $("status").textContent = "Searching… this takes about 10–30 seconds.";
+  $("results").innerHTML = ""; $("submit").disabled = true;
+  try {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Something went wrong.");
+    limits.left = d.searches_left_today;
+    const n = d.regions.reduce((s, x) => s + x.count, 0);
+    $("status").textContent = `${n} destinations from ${d.origin}, ${d.nights} night${d.nights === 1 ? "" : "s"}, leaving ${d.dates_searched.map(nice).join(", ")}.`;
+    render(d);
+  } catch (err) {
+    $("status").className = "error"; $("status").textContent = err.message;
+  } finally {
+    showCost();
+  }
+});
+</script>
+</body>
+</html>
