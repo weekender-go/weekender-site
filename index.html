@@ -53,6 +53,8 @@
   td .also { display: block; font-size: .8rem; color: var(--muted); white-space: normal; }
   tr:last-child td { border-bottom: 0; }
   a { color: var(--accent); }
+  td.dates span, td.airlines span { display: block; }
+  td.dates i { font-style: normal; color: var(--muted); font-size: .8rem; display: inline-block; width: 2.2em; }
   td.links a { display: block; }
   td.links a.primary { display: inline-block; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 600; font-size: .85rem; padding: 5px 10px; border-radius: 6px; }
   td.links a.primary:hover { filter: brightness(1.1); }
@@ -182,6 +184,11 @@ fetch(API).then((r) => r.json()).then((d) => {
 }).catch(() => showCost());
 showCost();
 
+// "Air Canada, Brussels Airlines, and United" -> ["Air Canada", "Brussels Airlines", "United"]
+function airlineList(s) {
+  return String(s ?? "").split(/\s*,\s*(?:and\s+)?|\s+and\s+/).map((a) => a.trim()).filter(Boolean);
+}
+
 function stopsText(s) { return s === 0 ? "Nonstop" : s == null ? "" : `${s} stop${s === 1 ? "" : "s"}`; }
 
 function render(d) {
@@ -196,14 +203,14 @@ function render(d) {
         <td class="price">${money(x.price_total)}${multi ? `<span class="each">${money(x.price_each)} each</span>` : ""}</td>
         <td><b>${esc(x.city)}</b>${x.also.length ? `<span class="also">also ${esc(x.also.slice(0, 3).join(", "))}${x.also.length > 3 ? ` and ${x.also.length - 3} more` : ""}</span>` : ""}</td>
         <td>${esc(x.country)}</td>
-        <td>${nice(x.depart_date)} – ${nice(x.return_date)}</td>
+        <td class="dates"><span><i>dep:</i> ${nice(x.depart_date)}</span><span><i>ret:</i> ${nice(x.return_date)}</span></td>
         <td>${stopsText(x.stops)}</td>
-        <td>${esc(x.airlines)}</td>
+        <td class="airlines">${airlineList(x.airlines).map((a) => `<span>${esc(a)}</span>`).join("")}</td>
         <td class="links">${x.link ? `<a class="primary" href="${esc(x.link)}" target="_blank" rel="noopener">See flights on Google</a>` : ""}
           ${x.aviasales_link ? `<a class="secondary" href="${esc(x.aviasales_link)}" target="_blank" rel="noopener sponsored">Also compare on Aviasales</a>` : ""}</td>
       </tr>`).join("");
     return `<section class="region"><h2>${esc(r.label)} <small>· ${r.count} destinations, cheapest ${r.results.length} shown</small></h2>
-      <div class="scroll"><table><thead><tr><th class="price">Price</th><th>Destination</th><th>Country</th><th>Dates</th><th>Stops</th><th>Airline</th><th></th></tr></thead>
+      <div class="scroll"><table><thead><tr><th class="price">Price</th><th>Destination</th><th>Country</th><th>Dates</th><th>Stops</th><th>Airline(s)</th><th></th></tr></thead>
       <tbody>${rows}</tbody></table></div></section>`;
   }).join("");
   $("results").innerHTML = head + blocks;
