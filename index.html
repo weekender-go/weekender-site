@@ -53,6 +53,10 @@
   td .also { display: block; font-size: .8rem; color: var(--muted); white-space: normal; }
   tr:last-child td { border-bottom: 0; }
   a { color: var(--accent); }
+  td.links a { display: block; }
+  td.links a.primary { display: inline-block; background: var(--accent); color: var(--accent-ink); text-decoration: none; font-weight: 600; font-size: .85rem; padding: 5px 10px; border-radius: 6px; }
+  td.links a.primary:hover { filter: brightness(1.1); }
+  td.links a.secondary { font-size: .8rem; margin-top: 4px; color: var(--muted); }
   .empty { padding: 14px 20px; color: var(--muted); }
   footer { margin-top: 48px; font-size: .85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
 </style>
@@ -115,7 +119,7 @@
   <div id="results"></div>
 
   <footer>
-    <p>Weekender is an independent project in development. Flight data comes from Google Flights. Links open Google Flights, where you can choose a flight and book with the airline or a booking site; Weekender doesn't sell tickets.</p>
+    <p>Weekender is an independent project in development. Flight data comes from Google Flights. "See flights on Google" opens Google Flights, where you can choose a flight and book with the airline or a booking site. "Also compare on Aviasales" is an affiliate link: if you book through it, Weekender may earn a small commission at no extra cost to you. Weekender doesn't sell tickets.</p>
     <p>Privacy: we keep the searches made on this page (airport, dates, regions) to improve the service, with a scrambled form of your internet address used only to apply the daily limit. We don't ask for or keep your name or email.</p>
   </footer>
 </main>
@@ -184,7 +188,8 @@ function render(d) {
   const multi = d.travellers > 1;
   const head = `<p class="note">${d.dates_skipped.length ? `Skipped ${d.dates_skipped.map(nice).join(", ")} (too soon to leave). ` : ""}` +
     `Prices are basic round-trip fares in CAD${multi ? ` for all ${d.travellers} travellers` : ""} with major fees and taxes included, ` +
-    `but may exclude checked bags, seat selection, credit card processing and other extras. Fares can change when you book.</p>`;
+    `but may exclude checked bags, seat selection, credit card processing and other extras. Fares can change when you book. ` +
+    `Prices are from Google Flights; Aviasales may show different prices for the same trip.</p>`;
   const blocks = d.regions.map((r) => {
     if (!r.results.length) return `<section class="region"><h2>${esc(r.label)}</h2><p class="empty">No fares found for these dates.</p></section>`;
     const rows = r.results.map((x) => `<tr>
@@ -194,7 +199,8 @@ function render(d) {
         <td>${nice(x.depart_date)} – ${nice(x.return_date)}</td>
         <td>${stopsText(x.stops)}</td>
         <td>${esc(x.airlines)}</td>
-        <td>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">See flights</a>` : ""}</td>
+        <td class="links">${x.link ? `<a class="primary" href="${esc(x.link)}" target="_blank" rel="noopener">See flights on Google</a>` : ""}
+          ${x.aviasales_link ? `<a class="secondary" href="${esc(x.aviasales_link)}" target="_blank" rel="noopener sponsored">Also compare on Aviasales</a>` : ""}</td>
       </tr>`).join("");
     return `<section class="region"><h2>${esc(r.label)} <small>· ${r.count} destinations, cheapest ${r.results.length} shown</small></h2>
       <div class="scroll"><table><thead><tr><th class="price">Price</th><th>Destination</th><th>Country</th><th>Dates</th><th>Stops</th><th>Airline</th><th></th></tr></thead>
